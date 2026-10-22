@@ -1,31 +1,11 @@
 import NHSPrototypeKit from 'nhsuk-prototype-kit'
 
-// Local dependencies
-import config from './app/config.js'
-import sessionDataDefaults from './app/data/session-data-defaults.js'
-import filters from './app/filters.js'
-import locals from './app/locals.js'
-import routes from './app/routes.js'
-
-const viewsPath = [
-  'app/views/'
-]
-
-const entryPoints = [
-  'app/stylesheets/main.scss',
-  'app/javascripts/*.js'
-]
-
 const prototype = await NHSPrototypeKit.init({
-  serviceName: config.serviceName,
+  serviceName: 'Image map',
   buildOptions: {
-    entryPoints
+    entryPoints: ['app/stylesheets/main.scss', 'app/javascripts/*.js']
   },
-  viewsPath,
-  routes,
-  locals,
-  filters,
-  sessionDataDefaults
+  viewsPath: ['app/views/']
 })
 
-prototype.start(config.port)
+prototype.start()
