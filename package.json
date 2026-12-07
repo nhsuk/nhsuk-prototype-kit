@@ -11,7 +11,7 @@
   "license": "MIT",
   "dependencies": {
     "nhsuk-frontend": "^10.7.2",
-    "nhsuk-prototype-kit": "^8.6.0"
+    "nhsuk-prototype-kit": "^8.6.1"
   },
   "devDependencies": {
   },
