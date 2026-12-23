@@ -1,6 +1,7 @@
 /**
  * @param {Environment} env
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function (env) {
   const filters = {}
 
