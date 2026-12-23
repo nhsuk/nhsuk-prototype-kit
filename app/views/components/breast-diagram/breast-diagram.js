@@ -255,6 +255,7 @@ export class BreastDiagram extends ConfigurableComponent {
       this.imageMap.addEventListener('hover', this.log.bind(this))
       this.imageMap.addEventListener('focusin', this.onFocusIn.bind(this))
       this.imageMap.addEventListener('drag', this.onDrag.bind(this))
+      this.imageMap.addEventListener('dragcancel', this.onDragCancel.bind(this))
       this.imageMap.addEventListener('dragend', this.onDragEnd.bind(this))
 
       this.$form.addEventListener('click', this.onClick.bind(this))
@@ -739,6 +740,7 @@ export class BreastDiagram extends ConfigurableComponent {
     // Cancel request to render at next frame
     if (this.renderRequest) {
       window.cancelAnimationFrame(this.renderRequest)
+      this.renderRequest = null
     }
 
     // Get region for previous position
@@ -793,6 +795,35 @@ export class BreastDiagram extends ConfigurableComponent {
 
     // Align popover to avoid feature being edited
     this.alignPopover($popover.dataset.number)
+  }
+
+  /**
+   * Handle image map drag and drop cancel
+   *
+   * Restores features to their pre-drag values
+   */
+  onDragCancel() {
+    const { $popover } = this
+
+    // Cancel request to render at next frame
+    if (this.renderRequest) {
+      window.cancelAnimationFrame(this.renderRequest)
+      this.renderRequest = null
+    }
+
+    this.read()
+    this.render()
+    this.log()
+
+    const number = $popover?.dataset.number
+    const feature = this.getFeature(number)
+
+    if (!number || !feature) {
+      return
+    }
+
+    // Update popover for restored position
+    this.setPopover(number, { region_id: feature.region_id })
   }
 
   /**
@@ -938,9 +969,13 @@ export class BreastDiagram extends ConfigurableComponent {
    * @param {KeyboardEvent} event - Keydown event
    */
   onKeyDown(event) {
-    const { $popover } = this
+    const { $popover, imageMap } = this
 
     if (event.key !== 'Escape') {
+      return
+    }
+
+    if (imageMap.cancelDrag()) {
       return
     }
 

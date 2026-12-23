@@ -258,6 +258,20 @@ export class ImageMap extends ConfigurableComponent {
   }
 
   /**
+   * Whether SVG point is within image map
+   *
+   * @param {DOMPoint} point - SVG point at pointer coordinates
+   */
+  isPointInBounds(point) {
+    return (
+      point.x >= 0 &&
+      point.x <= this.width &&
+      point.y >= 0 &&
+      point.y <= this.height
+    )
+  }
+
+  /**
    * Add event listener for image map
    *
    * @param {ImageMapEvent} name - Event name, e.g. 'hover', 'edit'
@@ -288,6 +302,26 @@ export class ImageMap extends ConfigurableComponent {
     )
   }
 
+  cancelDrag() {
+    const { targets } = this
+
+    let isCancelled = false
+
+    for (const target of targets.values()) {
+      if (target.isDragging) {
+        target.isDragging = false
+        target.isCancelled = true
+
+        isCancelled = true
+
+        this.dispatchEvent('dragcancel', { $path: undefined }, target.$element)
+        this.dispatchEvent('dragend', { $path: undefined }, target.$element)
+      }
+    }
+
+    return isCancelled
+  }
+
   /**
    * @param {MouseEvent | PointerEvent} event
    */
@@ -316,7 +350,8 @@ export class ImageMap extends ConfigurableComponent {
       pointerDownX: event.clientX,
       pointerDownY: event.clientY,
       $element: event.target,
-      isDragging: false
+      isDragging: false,
+      isCancelled: false
     })
   }
 
@@ -337,7 +372,7 @@ export class ImageMap extends ConfigurableComponent {
     const targetId = this.getTargetId(event)
     const target = this.targets.get(targetId)
 
-    if (!target) {
+    if (!target || target.isCancelled) {
       return
     }
 
@@ -387,6 +422,11 @@ export class ImageMap extends ConfigurableComponent {
         const $path = this.getPath(point)
 
         target.isDragging = false
+
+        if (!this.isPointInBounds(point)) {
+          this.dispatchEvent('dragcancel', { $path, point }, target.$element)
+        }
+
         this.dispatchEvent('dragend', { $path, point }, target.$element)
       }
     })
@@ -409,18 +449,30 @@ export class ImageMap extends ConfigurableComponent {
   onClick(event) {
     const { targets } = this
 
+    if (!(
+      event.target instanceof HTMLButtonElement ||
+      event.target instanceof SVGElement
+    )) {
+      return
+    }
+
     event.preventDefault()
+
+    // Suppress click event at end of drag and drop
+    for (const target of targets.values()) {
+      if (
+        (target.isDragging || target.isCancelled) &&
+        event.target.contains(target.$element)
+      ) {
+        return
+      }
+    }
 
     const point = this.getPoint(event.clientX, event.clientY)
     const $path = this.getPath(point)
 
     if (!(event.target instanceof HTMLButtonElement)) {
       this.dispatchEvent('create', { $path, point })
-    }
-
-    // Suppress click event at end of drag and drop
-    for (const target of targets.values()) {
-      if (target.$element === event.target && target.isDragging) return
     }
 
     this.dispatchEvent('edit', { $path, point }, event.target)
@@ -483,7 +535,7 @@ export class ImageMap extends ConfigurableComponent {
 
 /**
  * @typedef {'active'} ImageMapState - Image map state
- * @typedef {'hover' | 'create' | 'edit' | 'focusin' | 'drag' | 'dragend'} ImageMapEvent - Image map event
+ * @typedef {'hover' | 'create' | 'edit' | 'focusin' | 'drag' | 'dragcancel' | 'dragend'} ImageMapEvent - Image map event
  */
 
 /**
@@ -503,6 +555,7 @@ export class ImageMap extends ConfigurableComponent {
  * @property {number} pointerDownY - Pointer down Y coordinate in screen pixels
  * @property {HTMLButtonElement} $element - Pointer target element
  * @property {boolean} isDragging - Whether pointer target is being dragged
+ * @property {boolean} isCancelled - Whether pointer target drag was cancelled
  */
 
 /**
