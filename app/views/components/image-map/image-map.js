@@ -294,15 +294,14 @@ export class ImageMap extends ConfigurableComponent {
   onPointerDown(event) {
     const { targets } = this
     const { events } = ImageMap
-    const { clientX, clientY, target } = event
 
-    if (!(target instanceof HTMLButtonElement) || event.button > 0) {
+    if (!(event.target instanceof HTMLButtonElement) || event.button > 0) {
       return
     }
 
     // Skip markers already being dragged
-    for (const { $element } of targets.values()) {
-      if ($element === target) return
+    for (const target of targets.values()) {
+      if (target.$element === event.target) return
     }
 
     // Add drag and drop listeners on first pointer down
@@ -314,9 +313,9 @@ export class ImageMap extends ConfigurableComponent {
     const targetId = this.getTargetId(event)
 
     targets.set(targetId, {
-      pointerDownX: clientX,
-      pointerDownY: clientY,
-      $element: target,
+      pointerDownX: event.clientX,
+      pointerDownY: event.clientY,
+      $element: event.target,
       isDragging: false
     })
   }
@@ -325,9 +324,7 @@ export class ImageMap extends ConfigurableComponent {
    * @param {MouseEvent | PointerEvent} event
    */
   onPointerMove(event) {
-    const { clientX, clientY } = event
-
-    const point = this.getPoint(clientX, clientY)
+    const point = this.getPoint(event.clientX, event.clientY)
     const $path = this.getPath(point)
 
     this.dispatchEvent('hover', { $path, point })
@@ -337,8 +334,6 @@ export class ImageMap extends ConfigurableComponent {
    * @param {MouseEvent | PointerEvent} event
    */
   onDrag(event) {
-    const { clientX, clientY } = event
-
     const targetId = this.getTargetId(event)
     const target = this.targets.get(targetId)
 
@@ -347,8 +342,8 @@ export class ImageMap extends ConfigurableComponent {
     }
 
     if (!target.isDragging) {
-      const dx = clientX - target.pointerDownX
-      const dy = clientY - target.pointerDownY
+      const dx = event.clientX - target.pointerDownX
+      const dy = event.clientY - target.pointerDownY
 
       // Minimum 5px movement before dragging
       if (Math.hypot(dx, dy) < 5) {
@@ -358,7 +353,7 @@ export class ImageMap extends ConfigurableComponent {
       target.isDragging = true
     }
 
-    const point = this.getPoint(clientX, clientY)
+    const point = this.getPoint(event.clientX, event.clientY)
     const $path = this.getPath(point)
 
     this.dispatchEvent('drag', { $path, point }, target.$element)
@@ -370,7 +365,6 @@ export class ImageMap extends ConfigurableComponent {
   onDragEnd(event) {
     const { targets } = this
     const { events } = ImageMap
-    const { clientX, clientY } = event
 
     const targetId = this.getTargetId(event)
     const target = this.targets.get(targetId)
@@ -389,7 +383,7 @@ export class ImageMap extends ConfigurableComponent {
       }
 
       if (target.isDragging) {
-        const point = this.getPoint(clientX, clientY)
+        const point = this.getPoint(event.clientX, event.clientY)
         const $path = this.getPath(point)
 
         target.isDragging = false
@@ -414,23 +408,22 @@ export class ImageMap extends ConfigurableComponent {
    */
   onClick(event) {
     const { targets } = this
-    const { clientX, clientY, target } = event
 
     event.preventDefault()
 
-    const point = this.getPoint(clientX, clientY)
+    const point = this.getPoint(event.clientX, event.clientY)
     const $path = this.getPath(point)
 
-    if (!(target instanceof HTMLButtonElement)) {
+    if (!(event.target instanceof HTMLButtonElement)) {
       this.dispatchEvent('create', { $path, point })
     }
 
     // Suppress click event at end of drag and drop
-    for (const { $element, isDragging } of targets.values()) {
-      if ($element === target && isDragging) return
+    for (const target of targets.values()) {
+      if (target.$element === event.target && target.isDragging) return
     }
 
-    this.dispatchEvent('edit', { $path, point }, target)
+    this.dispatchEvent('edit', { $path, point }, event.target)
   }
 
   /**

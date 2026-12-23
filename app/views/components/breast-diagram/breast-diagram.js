@@ -383,7 +383,7 @@ export class BreastDiagram extends ConfigurableComponent {
    */
   log(event) {
     const { debug } = this.config
-    const { point, $path } = event?.detail ?? {}
+    const { $path, point } = event?.detail ?? {}
 
     if (!debug) {
       return
@@ -693,13 +693,12 @@ export class BreastDiagram extends ConfigurableComponent {
    */
   onEdit(event) {
     const { $popover } = this
-    const { target } = event
 
-    if (!$popover || !(target instanceof HTMLButtonElement)) {
+    if (!$popover || !(event.target instanceof HTMLButtonElement)) {
       return
     }
 
-    const number = target.value
+    const number = event.target.value
     const feature = this.getFeature(number)
 
     // Skip unnecessary reset when the same marker is clicked again
@@ -710,7 +709,7 @@ export class BreastDiagram extends ConfigurableComponent {
 
     this.resetPending()
     this.hidePopover()
-    this.showPopover(target.value, feature, 'edit', 'map')
+    this.showPopover(number, feature, 'edit', 'map')
 
     this.render()
     this.log(event)
@@ -723,14 +722,13 @@ export class BreastDiagram extends ConfigurableComponent {
    */
   onDrag(event) {
     const { $popover, imageMap } = this
-    const { detail, target } = event
-    const { point } = detail
+    const { point } = event.detail
 
-    if (!point || !(target instanceof HTMLButtonElement)) {
+    if (!point || !(event.target instanceof HTMLButtonElement)) {
       return
     }
 
-    const number = target.value
+    const number = event.target.value
     const marker = imageMap.getMarker(number)
     const feature = this.getFeature(number)
 
@@ -786,9 +784,8 @@ export class BreastDiagram extends ConfigurableComponent {
    */
   onDragEnd(event) {
     const { $popover } = this
-    const { target } = event
 
-    if (!$popover || !(target instanceof HTMLButtonElement)) {
+    if (!$popover || !(event.target instanceof HTMLButtonElement)) {
       return
     }
 
@@ -820,35 +817,34 @@ export class BreastDiagram extends ConfigurableComponent {
    */
   onFocusIn(event) {
     const { $popover } = this
-    const { target } = event
 
-    if (!$popover || $popover.hasAttribute('hidden') || !target) {
+    if (!$popover || $popover.hasAttribute('hidden') || !event.target) {
       return
     }
 
     if (
-      !(target instanceof HTMLElement) ||
-      $popover.contains(target) ||
-      target.matches(':active')
+      !(event.target instanceof HTMLElement) ||
+      $popover.contains(event.target) ||
+      event.target.matches(':active')
     ) {
       return
     }
 
     // Left align popover to avoid clear all button in image key
-    if (target.matches('.app-js-feature-clear-all')) {
+    if (event.target.matches('.app-js-feature-clear-all')) {
       this.alignPopover(undefined, 'left')
       return
     }
 
     // Right align popover to avoid marker links in image key
-    if (target instanceof HTMLAnchorElement) {
+    if (event.target instanceof HTMLAnchorElement) {
       this.alignPopover(undefined, 'right')
       return
     }
 
     // Auto align popover to avoid marker buttons in image map
-    if (target instanceof HTMLButtonElement) {
-      this.alignPopover(target.value)
+    if (event.target instanceof HTMLButtonElement) {
+      this.alignPopover(event.target.value)
     }
   }
 
@@ -859,22 +855,22 @@ export class BreastDiagram extends ConfigurableComponent {
    */
   onClick(event) {
     const { $popover, imageMap } = this
-    const { target } = event
 
     if (
       !$popover ||
-      (!(target instanceof HTMLButtonElement) &&
-        !(target instanceof HTMLAnchorElement))
+      (!(event.target instanceof HTMLButtonElement) &&
+        !(event.target instanceof HTMLAnchorElement))
     ) {
       return
     }
 
     // Handle marker links in image key
-    if (target instanceof HTMLAnchorElement) {
+    if (event.target instanceof HTMLAnchorElement) {
       event.preventDefault()
 
+      const hash = event.target.hash
       const index = imageMap.markers.findIndex((marker) =>
-        marker.$root.matches(target.hash)
+        marker.$root.matches(hash)
       )
 
       const number = index + 1
@@ -911,8 +907,8 @@ export class BreastDiagram extends ConfigurableComponent {
     // We delay focus until after the reset event fires, otherwise the scroll
     // position will be calculated with the stacked popover still visible
 
-    const isClickCancel = target.matches('.app-js-feature-cancel')
-    const isClickRemove = target.matches('.app-js-feature-remove')
+    const isClickCancel = event.target.matches('.app-js-feature-cancel')
+    const isClickRemove = event.target.matches('.app-js-feature-remove')
 
     if (isClickCancel || isClickRemove) {
       window.requestAnimationFrame(() => {
