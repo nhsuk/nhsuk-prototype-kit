@@ -13,6 +13,7 @@ $breast-diagram-shadow-colour: nhsuk-colour-compatible(
   position: relative;
   margin-top: nhsuk-spacing(-4);
   padding-top: nhsuk-spacing(4);
+  @include nhsuk-reading-width;
   @include nhsuk-responsive-margin(4, "bottom");
 
   [hidden] {
@@ -33,7 +34,7 @@ $breast-diagram-shadow-colour: nhsuk-colour-compatible(
   @include nhsuk-responsive-margin(2, "bottom");
 }
 
-.app-breast-diagram__popover {
+.nhsuk-card.app-breast-diagram__popover {
   margin: nhsuk-spacing(-3) 0 nhsuk-spacing(5) + $nhsuk-border-width;
   padding-top: nhsuk-spacing(3);
   border: solid $nhsuk-border-colour;

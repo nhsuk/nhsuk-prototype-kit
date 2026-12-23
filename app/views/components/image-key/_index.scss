@@ -26,7 +26,7 @@ $image-key-hover-colour: color.adjust(nhsuk-colour("grey-5"), $lightness: -6%);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: nhsuk-spacing(3);
+  margin-bottom: nhsuk-spacing(2);
   @include nhsuk-font-size(19);
 }
 
