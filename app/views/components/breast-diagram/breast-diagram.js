@@ -792,6 +792,8 @@ export class BreastDiagram extends ConfigurableComponent {
       return
     }
 
+    this.write()
+
     // Align popover to avoid feature being edited
     this.alignPopover($popover.dataset.number)
   }
